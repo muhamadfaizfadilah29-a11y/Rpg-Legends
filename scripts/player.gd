@@ -5,18 +5,31 @@ extends CharacterBody3D
 @export var jump_force: float = 5.0
 @export var gravity: float = 15.0
 
+var mobile_direction := Vector2.ZERO
+
+func set_mobile_direction(direction: Vector2) -> void:
+    mobile_direction = direction
+
 func _physics_process(delta: float) -> void:
-    var input_dir := Input.get_vector(
+    var keyboard_direction := Input.get_vector(
         "ui_left",
         "ui_right",
         "ui_up",
         "ui_down"
     )
 
-    var direction := Vector3(input_dir.x, 0, input_dir.y)
+    var input_dir := keyboard_direction
 
-    if direction.length() > 1.0:
-        direction = direction.normalized()
+    if mobile_direction.length() > 0.1:
+        input_dir = mobile_direction
+
+    var direction := Vector3(
+        input_dir.x,
+        0,
+        input_dir.y
+    )
+
+    direction = direction.normalized()
 
     velocity.x = direction.x * move_speed
     velocity.z = direction.z * move_speed
