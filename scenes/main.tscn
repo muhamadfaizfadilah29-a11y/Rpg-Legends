@@ -1,63 +1,90 @@
 
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://scripts/mobile_controls.gd" id="2_controls"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 
-[sub_resource type="Environment" id="Environment_world"]
-background_mode = 1
-background_color = Color(0.08, 0.12, 0.2, 1)
-ambient_light_source = 3
-ambient_light_color = Color(0.65, 0.72, 0.85, 1)
-ambient_light_energy = 0.7
+[sub_resource type="CapsuleShape3D" id="Collision"]
+radius = 0.38
+height = 1.8
 
-[sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(100, 100)
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.95, 0.65, 0.12, 1)
+metallic = 0.75
+roughness = 0.25
 
-[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
-albedo_color = Color(0.16, 0.3, 0.17, 1)
-roughness = 1.0
+[sub_resource type="StandardMaterial3D" id="RoyalBlue"]
+albedo_color = Color(0.025, 0.07, 0.25, 1)
+metallic = 0.3
 
-[sub_resource type="BoxShape3D" id="GroundCollision"]
-size = Vector3(100, 1, 100)
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.82, 0.57, 0.39, 1)
 
-[node name="Main" type="Node3D"]
+[sub_resource type="StandardMaterial3D" id="Hair"]
+albedo_color = Color(0.025, 0.018, 0.015, 1)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_world")
+[sub_resource type="BoxMesh" id="BodyMesh"]
+size = Vector3(0.8, 1.2, 0.42)
+material = SubResource("RoyalBlue")
 
-[node name="Ground" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.5, 0)
+[sub_resource type="SphereMesh" id="HeadMesh"]
+radius = 0.28
+height = 0.56
+material = SubResource("Skin")
 
-[node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
-position = Vector3(0, 0.5, 0)
-mesh = SubResource("GroundMesh")
-material_override = SubResource("GroundMaterial")
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
-shape = SubResource("GroundCollision")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("Collision")
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector3(0, 0.05, 0)
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("BodyMesh")
 
-[node name="Camera3D" type="Camera3D" parent="Player"]
-position = Vector3(0, 4, 7)
-rotation_degrees = Vector3(-25, 0, 0)
-current = true
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("HeadMesh")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -30, 0)
-light_energy = 1.2
-shadow_enabled = true
+[node name="Hair" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.12, 0)
+mesh = SubResource("HeadMesh")
+scale = Vector3(1.08, 0.5, 1.08)
+material_override = SubResource("Hair")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.32, 0)
+mesh = SubResource("HeadMesh")
+scale = Vector3(1.15, 0.25, 1.15)
+material_override = SubResource("Gold")
 
-[node name="MobileControls" type="Control" parent="CanvasLayer"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
+[node name="ChestArmor" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.3, -0.23)
+mesh = SubResource("BodyMesh")
+scale = Vector3(1.05, 0.75, 0.3)
+material_override = SubResource("Gold")
+
+[node name="Cape" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.05, 0.3)
+mesh = SubResource("BodyMesh")
+scale = Vector3(1, 1.2, 0.15)
+material_override = SubResource("RoyalBlue")
+
+
+[sub_resource type="BoxMesh" id="SwordBlade"]
+size = Vector3(0.09, 0.85, 0.08)
+
+[sub_resource type="BoxMesh" id="SwordHandle"]
+size = Vector3(0.12, 0.28, 0.12)
+
+[node name="SwordBlade" type="MeshInstance3D" parent="."]
+position = Vector3(0.48, 1.15, -0.35)
+mesh = SubResource("SwordBlade")
+material_override = SubResource("Gold")
+
+[node name="SwordHandle" type="MeshInstance3D" parent="."]
+position = Vector3(0.48, 0.67, -0.35)
+mesh = SubResource("SwordHandle")
+material_override = SubResource("Hair")
 script = ExtResource("2_controls")
+
