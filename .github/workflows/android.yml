@@ -1,1 +1,39 @@
 
+name: FAIZ RPG Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check Godot project
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Build Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/FAIZ_RPG.apk
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAIZ-RPG-APK
+          path: build/FAIZ_RPG.apk
+          if-no-files-found: error
+
