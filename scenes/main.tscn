@@ -1,5 +1,5 @@
 
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 
@@ -13,8 +13,8 @@ metallic = 0.75
 roughness = 0.25
 
 [sub_resource type="StandardMaterial3D" id="RoyalBlue"]
-albedo_color = Color(0.035, 0.09, 0.3, 1)
-metallic = 0.35
+albedo_color = Color(0.025, 0.07, 0.25, 1)
+metallic = 0.3
 
 [sub_resource type="StandardMaterial3D" id="Skin"]
 albedo_color = Color(0.82, 0.57, 0.39, 1)
@@ -22,13 +22,14 @@ albedo_color = Color(0.82, 0.57, 0.39, 1)
 [sub_resource type="StandardMaterial3D" id="Hair"]
 albedo_color = Color(0.025, 0.018, 0.015, 1)
 
-[sub_resource type="CapsuleMesh" id="BodyMesh"]
-radius = 0.4
-height = 1.8
+[sub_resource type="BoxMesh" id="BodyMesh"]
+size = Vector3(0.8, 1.2, 0.42)
+material = SubResource("RoyalBlue")
 
 [sub_resource type="SphereMesh" id="HeadMesh"]
 radius = 0.28
 height = 0.56
+material = SubResource("Skin")
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1")
@@ -37,36 +38,34 @@ script = ExtResource("1")
 position = Vector3(0, 0.9, 0)
 shape = SubResource("Collision")
 
-[node name="RoyalBody" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.95, 0)
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.05, 0)
 mesh = SubResource("BodyMesh")
-material_override = SubResource("RoyalBlue")
 
 [node name="Head" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.05, 0)
+position = Vector3(0, 2, 0)
 mesh = SubResource("HeadMesh")
-material_override = SubResource("Skin")
 
 [node name="Hair" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.28, 0)
+position = Vector3(0, 2.22, 0)
 mesh = SubResource("HeadMesh")
+scale = Vector3(1.08, 0.5, 1.08)
 material_override = SubResource("Hair")
-scale = Vector3(1.05, 0.55, 1.05)
 
 [node name="Crown" type="MeshInstance3D" parent="."]
-position = Vector3(0, 2.48, 0)
-mesh = SphereMesh.new()
+position = Vector3(0, 2.43, 0)
+mesh = SubResource("BoxMesh")
+scale = Vector3(0.65, 0.13, 0.65)
 material_override = SubResource("Gold")
-scale = Vector3(0.75, 0.16, 0.75)
 
 [node name="ChestArmor" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.35, -0.34)
-mesh = BoxMesh.new()
+position = Vector3(0, 1.35, -0.23)
+mesh = SubResource("BoxMesh")
+scale = Vector3(1.05, 0.65, 0.2)
 material_override = SubResource("Gold")
-scale = Vector3(0.8, 0.55, 0.12)
 
 [node name="Cape" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.15, 0.28)
-mesh = BoxMesh.new()
+position = Vector3(0, 1.05, 0.3)
+mesh = SubResource("BoxMesh")
+scale = Vector3(1, 1.5, 0.15)
 material_override = SubResource("RoyalBlue")
-scale = Vector3(0.8, 1.1, 0.12)
