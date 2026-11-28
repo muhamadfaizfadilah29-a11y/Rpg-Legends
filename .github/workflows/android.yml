@@ -10,37 +10,34 @@ on:
 
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-24.04
-
     container:
       image: barichello/godot-ci:4.3
 
     steps:
-      - name: Download project
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Setup Godot Android
+      - name: Prepare Godot
         run: |
-          mkdir -p ~/.config
+          mkdir -p ~/.config/godot
+          cp /root/.config/godot/editor_settings-4.3.tres ~/.config/godot/
           mkdir -p ~/.local/share/godot/export_templates
-
-          cp -a /root/.config/godot ~/.config/godot
-
           cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
 
-      - name: Install Android SDK components
+      - name: Verify Android tools
         run: |
-          sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          yes | sdkmanager --sdk_root="$ANDROID_SDK_ROOT" --licenses
+          java -version
+          ls "$ANDROID_HOME/build-tools/33.0.2"
+          ls "$ANDROID_HOME/platforms/android-33"
 
-      - name: Check Godot project
+      - name: Import project
         run: |
           godot --headless --editor --path . --quit
 
-      - name: Build Android APK
+      - name: Export APK
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/FAIZ_RPG.apk
