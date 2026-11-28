@@ -6,23 +6,36 @@ var touch_index := -1
 var joystick_center := Vector2.ZERO
 var joystick_position := Vector2.ZERO
 var joystick_radius := 75.0
-var joystick_active := false
+var attack_button_rect := Rect2()
 
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     mouse_filter = Control.MOUSE_FILTER_IGNORE
+
     player = get_node("../../Player")
-    joystick_center = Vector2(125, get_viewport_rect().size.y - 135)
+
+    var screen_size := get_viewport_rect().size
+    joystick_center = Vector2(125, screen_size.y - 135)
     joystick_position = joystick_center
+
+    attack_button_rect = Rect2(
+        screen_size.x - 150,
+        screen_size.y - 190,
+        110,
+        110
+    )
+
     queue_redraw()
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.x < get_viewport_rect().size.x * 0.5:
+            if attack_button_rect.has_point(event.position):
+                if player:
+                    player.attack()
+            elif event.position.x < get_viewport_rect().size.x * 0.5:
                 if event.position.distance_to(joystick_center) < 150:
                     touch_index = event.index
-                    joystick_active = true
                     update_joystick(event.position)
         elif event.index == touch_index:
             release_joystick()
@@ -39,16 +52,13 @@ func update_joystick(pos: Vector2) -> void:
 
     joystick_position = joystick_center + offset
 
-    var direction := offset / joystick_radius
-
     if player:
-        player.set_mobile_direction(direction)
+        player.set_mobile_direction(offset / joystick_radius)
 
     queue_redraw()
 
 func release_joystick() -> void:
     touch_index = -1
-    joystick_active = false
     joystick_position = joystick_center
 
     if player:
@@ -79,12 +89,28 @@ func _draw() -> void:
         Color(0.35, 0.55, 0.95, 0.85)
     )
 
+    draw_circle(
+        attack_button_rect.get_center(),
+        55,
+        Color(0.65, 0.12, 0.12, 0.8)
+    )
+
     draw_arc(
-        joystick_position,
-        32,
+        attack_button_rect.get_center(),
+        55,
         0,
         TAU,
-        48,
-        Color(1, 1, 1, 0.9),
-        2.0
+        64,
+        Color(1, 0.8, 0.3, 1),
+        3.0
+    )
+
+    draw_string(
+        ThemeDB.fallback_font,
+        attack_button_rect.get_center() + Vector2(-25, 7),
+        "ATK",
+        HORIZONTAL_ALIGNMENT_LEFT,
+        -1,
+        22,
+        Color.WHITE
     )
