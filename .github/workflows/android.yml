@@ -31,6 +31,11 @@ jobs:
 
           cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
 
+      - name: Install Android SDK components
+        run: |
+          sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          yes | sdkmanager --sdk_root="$ANDROID_SDK_ROOT" --licenses
+
       - name: Check Godot project
         run: |
           godot --headless --editor --path . --quit
